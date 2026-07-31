@@ -7,6 +7,9 @@
 #include "timer.h"
 #include "usb_device_state.h"
 
+#define CMK87_SA_EECONFIG_VERSION 0x434D0100U
+#define CMK87_SA_EECONFIG_VERSION_MASK 0xFFFFFF00U
+
 typedef struct {
     bool     active;
     bool     candidate;
@@ -52,6 +55,27 @@ static debounced_switch_t cmk87_sa_host_mode_switch;
 static debounced_switch_t cmk87_sa_matrix_lock_switch;
 static bool               cmk87_sa_indicator_state[CMK87_SA_BOARD_INDICATOR_COUNT];
 static uint8_t            cmk87_sa_indicator_brightness = CMK87_SA_INDICATOR_BRIGHTNESS;
+
+static inline uint32_t cmk87_sa_config_eeprom_value(void) {
+    return CMK87_SA_EECONFIG_VERSION | cmk87_sa_indicator_brightness;
+}
+
+void eeconfig_init_kb(void) {
+    cmk87_sa_indicator_brightness = CMK87_SA_INDICATOR_BRIGHTNESS;
+    eeconfig_update_kb(cmk87_sa_config_eeprom_value());
+    eeconfig_init_user();
+}
+
+static inline void cmk87_sa_load_config(void) {
+    const uint32_t value = eeconfig_read_kb();
+
+    if ((value & CMK87_SA_EECONFIG_VERSION_MASK) == CMK87_SA_EECONFIG_VERSION) {
+        cmk87_sa_indicator_brightness = (uint8_t)value;
+    } else {
+        cmk87_sa_indicator_brightness = CMK87_SA_INDICATOR_BRIGHTNESS;
+        eeconfig_update_kb(cmk87_sa_config_eeprom_value());
+    }
+}
 
 static inline void cmk87_sa_clear_keyboard_state(void) {
     clear_keyboard();
@@ -104,6 +128,7 @@ static inline void cmk87_sa_set_matrix_input_lock(bool enabled) {
 }
 
 void keyboard_post_init_kb(void) {
+    cmk87_sa_load_config();
     cmk87_sa_board_switches_init();
 
     const bool startup_is_macos = cmk87_sa_board_host_mode_switch_is_macos();

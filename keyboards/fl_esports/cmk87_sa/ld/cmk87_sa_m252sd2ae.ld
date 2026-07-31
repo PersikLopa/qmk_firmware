@@ -3,8 +3,8 @@
 
 MEMORY
 {
-    flash0 (rx) : org = 0x00000000, len = 0xFE00
-    flash1 (rx) : org = 0x00000000, len = 0
+    flash0 (rx) : org = 0x00000000, len = 0x9E00
+    flash1 (rx) : org = 0x00009E00, len = 0x6000
     flash2 (rx) : org = 0x00100000, len = 0x1000
     flash3 (rx) : org = 0x00300000, len = 4
     flash4 (rx) : org = 0x00300004, len = 4
@@ -43,6 +43,11 @@ INCLUDE rules.ld
 
 SECTIONS
 {
+    .eeprom_reserve 0x00009E00 :
+    {
+        KEEP(*(.eeprom_reserve))
+    } > flash1
+
     .firmware_build 0x0000FE00 :
     {
         KEEP(*(.firmware_build))
@@ -79,3 +84,5 @@ ASSERT(SIZEOF(.ldrom_probe_params) == 4,
        "LDROM matrix-probe parameters are missing")
 ASSERT(SIZEOF(.aprom_image_end) == 4,
        "APROM image must cover the full 64 KiB update range")
+ASSERT(SIZEOF(.eeprom_reserve) == 0x6000,
+       "EEPROM reserve must fill its complete APROM image range")

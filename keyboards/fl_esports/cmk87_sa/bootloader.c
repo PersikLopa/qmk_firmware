@@ -3,6 +3,7 @@
 
 #include <string.h>
 
+#include "eeprom_driver.h"
 #include "platforms/chibios/drivers/witmod_m252_scan_rgb.h"
 #include "usb_descriptor.h"
 #include "usb_main.h"
@@ -33,10 +34,12 @@ static bool cmk87_sa_clear_aprom_valid_marker(void) {
 }
 
 __attribute__((noreturn)) void mcu_reset(void) {
+    eeprom_driver_flush();
     m251_lld_chip_reset();
 }
 
 static __attribute__((noreturn)) void cmk87_sa_enter_ldrom_update_mode(void) {
+    eeprom_driver_flush();
     witmod_m252_scan_rgb_shutdown();
     __disable_irq();
     if (!cmk87_sa_clear_aprom_valid_marker()) {

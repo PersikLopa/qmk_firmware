@@ -15,6 +15,12 @@
         "cols": ["B12", "B13", "C14", "D0", "D1", "D2", "F1", "F0", "A2", "D15", "F2", "F3", "F4", "F5", "F6", "B0", "B1"]
     },
     "diode_direction": "ROW2COL",
+    "eeprom": {
+        "driver": "flash_cow",
+        "flash_cow": {
+            "driver": "embedded_flash"
+        }
+    },
     "features": {
         "bootmagic": false,
         "extrakey": true,

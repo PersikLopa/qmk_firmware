@@ -10,7 +10,6 @@ BOARD = CMK87_SA
 
 BOOTLOADER = custom
 CUSTOM_MATRIX = lite
-EEPROM_DRIVER = transient
 RAW_ENABLE = yes
 
 SRC += bootloader.c

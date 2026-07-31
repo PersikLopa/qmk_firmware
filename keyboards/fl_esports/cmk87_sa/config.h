@@ -49,6 +49,20 @@
 #define CMK87_SA_SWITCH_POLL_MS 10U
 #define CMK87_SA_SWITCH_DEBOUNCE_SAMPLES 4U
 
+/*
+ * Flash CoW EEPROM storage occupies 48 APROM pages before the final APROM page
+ * containing the Witmod LDROM contract. Each 512-byte page has a 16-byte commit
+ * header, so twenty-four logical pages provide 11904 bytes without a full
+ * EEPROM mirror in SRAM.
+ */
+#define EEPROM_FLASH_COW_EFL_OFFSET 0x9E00U
+#define EEPROM_FLASH_COW_EFL_SIZE 0x6000U
+#define EEPROM_FLASH_COW_EFL_PAGE_SIZE 0x200U
+#define EEPROM_FLASH_COW_LOGICAL_PAGE_COUNT 24U
+
+/* Coalesce repeated configuration changes before starting an APROM page write. */
+#define EEPROM_FLASH_COW_FLUSH_MS 500U
+
 /* This board uses its multiplexed RGB Matrix driver, never RGB Lighting. */
 #if defined(RGBLIGHT_ENABLE)
 #    error "CMK87-SA does not support the RGB Lighting driver"
