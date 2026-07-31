@@ -64,6 +64,9 @@ else
         PORT_V = $(CHIBIOS)/os/rt/ports/ARMCMx/compilers/GCC/mk/port_v$(ARMV)m.mk
         ifeq ("$(wildcard $(PORT_V))","")
             PORT_V = $(CHIBIOS)/os/common/ports/ARMCMx/compilers/GCC/mk/port_v$(ARMV)m.mk
+            ifeq ("$(wildcard $(PORT_V))","")
+                PORT_V = $(CHIBIOS_CONTRIB)/os/common/ports/$(CHIBIOS_PORT)/compilers/GCC/mk/port.mk
+            endif
         endif
     endif
 
@@ -296,7 +299,7 @@ EXTRAINCDIRS += $(CHIBIOS)/os/license \
          $(HALCONFDIR) $(CHCONFDIR) \
          $(STARTUPINC) $(KERNINC) $(PORTINC) $(OSALINC) $(OSLIBINC) \
          $(HALINC) $(PLATFORMINC) $(BOARDINC) $(TESTINC) \
-         $(STREAMSINC) $(CHIBIOS)/os/various $(COMMON_VPATH)
+         $(STREAMSINC) $(CHIBIOS)/os/various $(COMMON_VPATH) $(ALLINC)
 
 #
 # QMK specific MCU family support selection.
