@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "cmk87_sa_board_hw.h"
+#include "cmk87_sa_debounce.h"
 #include "quantum.h"
 #include "platforms/chibios/drivers/witmod_m252_scan_rgb.h"
 #include "timer.h"
@@ -11,8 +12,10 @@
 #    include "via.h"
 #endif
 
-#define CMK87_SA_EECONFIG_VERSION 0x434D0100U
-#define CMK87_SA_EECONFIG_VERSION_MASK 0xFFFFFF00U
+#define CMK87_SA_EECONFIG_VERSION 0xC2000000U
+#define CMK87_SA_EECONFIG_VERSION_MASK 0xFF000000U
+#define CMK87_SA_EECONFIG_LEGACY_INDICATOR_VERSION 0x434D0100U
+#define CMK87_SA_EECONFIG_LEGACY_INDICATOR_MASK 0xFFFFFF00U
 
 typedef struct {
     bool     active;
@@ -61,12 +64,14 @@ static bool               cmk87_sa_indicator_state[CMK87_SA_BOARD_INDICATOR_COUN
 static uint8_t            cmk87_sa_indicator_brightness = CMK87_SA_INDICATOR_BRIGHTNESS;
 static bool               cmk87_sa_config_dirty;
 
+/* [31:24] version, [23:16] debounce ms, [15:8] algorithm, [7:0] indicator brightness */
 static inline uint32_t cmk87_sa_config_eeprom_value(void) {
-    return CMK87_SA_EECONFIG_VERSION | cmk87_sa_indicator_brightness;
+    return CMK87_SA_EECONFIG_VERSION | ((uint32_t)cmk87_sa_debounce_get_time() << 16U) | ((uint32_t)cmk87_sa_debounce_get_algorithm() << 8U) | cmk87_sa_indicator_brightness;
 }
 
 void eeconfig_init_kb(void) {
     cmk87_sa_indicator_brightness = CMK87_SA_INDICATOR_BRIGHTNESS;
+    cmk87_sa_debounce_configure(CMK87_SA_DEBOUNCE_ALGORITHM_DEFAULT, DEBOUNCE);
     cmk87_sa_config_dirty = false;
     eeconfig_update_kb(cmk87_sa_config_eeprom_value());
     eeconfig_init_user();
@@ -74,11 +79,37 @@ void eeconfig_init_kb(void) {
 
 static inline void cmk87_sa_load_config(void) {
     const uint32_t value = eeconfig_read_kb();
+    uint8_t        algorithm;
+    uint8_t        debounce_ms;
+    bool           rewrite = false;
 
     if ((value & CMK87_SA_EECONFIG_VERSION_MASK) == CMK87_SA_EECONFIG_VERSION) {
         cmk87_sa_indicator_brightness = (uint8_t)value;
+        algorithm                     = (uint8_t)(value >> 8U);
+        debounce_ms                   = (uint8_t)(value >> 16U);
+
+        if (algorithm >= CMK87_SA_DEBOUNCE_ALGORITHM_COUNT) {
+            algorithm = CMK87_SA_DEBOUNCE_ALGORITHM_DEFAULT;
+            rewrite   = true;
+        }
+        if (debounce_ms > CMK87_SA_DEBOUNCE_TIME_MAX) {
+            debounce_ms = CMK87_SA_DEBOUNCE_TIME_MAX;
+            rewrite     = true;
+        }
+    } else if ((value & CMK87_SA_EECONFIG_LEGACY_INDICATOR_MASK) == CMK87_SA_EECONFIG_LEGACY_INDICATOR_VERSION) {
+        cmk87_sa_indicator_brightness = (uint8_t)value;
+        algorithm                     = CMK87_SA_DEBOUNCE_ALGORITHM_DEFAULT;
+        debounce_ms                   = DEBOUNCE;
+        rewrite                       = true;
     } else {
         cmk87_sa_indicator_brightness = CMK87_SA_INDICATOR_BRIGHTNESS;
+        algorithm                     = CMK87_SA_DEBOUNCE_ALGORITHM_DEFAULT;
+        debounce_ms                   = DEBOUNCE;
+        rewrite                       = true;
+    }
+
+    cmk87_sa_debounce_configure(algorithm, debounce_ms);
+    if (rewrite) {
         eeconfig_update_kb(cmk87_sa_config_eeprom_value());
     }
     cmk87_sa_config_dirty = false;
@@ -117,6 +148,31 @@ static inline void cmk87_sa_set_indicator_brightness(uint8_t brightness) {
     cmk87_sa_indicator_brightness = brightness;
     cmk87_sa_config_dirty         = true;
     cmk87_sa_apply_indicators();
+}
+
+static inline bool cmk87_sa_set_debounce_algorithm(uint8_t algorithm) {
+    if (algorithm >= CMK87_SA_DEBOUNCE_ALGORITHM_COUNT) {
+        return false;
+    }
+
+    if (cmk87_sa_debounce_get_algorithm() != algorithm) {
+        cmk87_sa_debounce_configure(algorithm, cmk87_sa_debounce_get_time());
+        cmk87_sa_config_dirty = true;
+    }
+    return true;
+}
+
+static inline void cmk87_sa_set_debounce_time(uint8_t debounce_ms) {
+    if (debounce_ms > CMK87_SA_DEBOUNCE_TIME_MAX) {
+        debounce_ms = CMK87_SA_DEBOUNCE_TIME_MAX;
+    }
+
+    if (cmk87_sa_debounce_get_time() == debounce_ms) {
+        return;
+    }
+
+    cmk87_sa_debounce_configure(cmk87_sa_debounce_get_algorithm(), debounce_ms);
+    cmk87_sa_config_dirty = true;
 }
 
 static inline void cmk87_sa_update_win_lock_indicator(void) {
@@ -205,6 +261,8 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
 
 enum {
     CMK87_SA_VIA_VALUE_INDICATOR_BRIGHTNESS = 1U,
+    CMK87_SA_VIA_VALUE_DEBOUNCE_ALGORITHM,
+    CMK87_SA_VIA_VALUE_DEBOUNCE_TIME,
 };
 
 void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
@@ -224,6 +282,12 @@ void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
                     case CMK87_SA_VIA_VALUE_INDICATOR_BRIGHTNESS:
                         data[3] = cmk87_sa_indicator_brightness;
                         return;
+                    case CMK87_SA_VIA_VALUE_DEBOUNCE_ALGORITHM:
+                        data[3] = cmk87_sa_debounce_get_algorithm();
+                        return;
+                    case CMK87_SA_VIA_VALUE_DEBOUNCE_TIME:
+                        data[3] = cmk87_sa_debounce_get_time();
+                        return;
                 }
             }
             break;
@@ -232,6 +296,14 @@ void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
                 switch (data[2]) {
                     case CMK87_SA_VIA_VALUE_INDICATOR_BRIGHTNESS:
                         cmk87_sa_set_indicator_brightness(data[3]);
+                        return;
+                    case CMK87_SA_VIA_VALUE_DEBOUNCE_ALGORITHM:
+                        if (cmk87_sa_set_debounce_algorithm(data[3])) {
+                            return;
+                        }
+                        break;
+                    case CMK87_SA_VIA_VALUE_DEBOUNCE_TIME:
+                        cmk87_sa_set_debounce_time(data[3]);
                         return;
                 }
             }

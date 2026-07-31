@@ -10,9 +10,11 @@ BOARD = CMK87_SA
 
 BOOTLOADER = custom
 CUSTOM_MATRIX = lite
+DEBOUNCE_TYPE = custom
 RAW_ENABLE = yes
 
 SRC += bootloader.c
+SRC += debounce.c
 SRC += platforms/chibios/drivers/witmod_m252_scan_rgb.c
 
 EXTRAINCDIRS += $(CHIBIOS)/os/rt/templates

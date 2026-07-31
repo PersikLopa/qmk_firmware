@@ -34,18 +34,7 @@
 /* NKRO is available and enabled by default. */
 #define NKRO_DEFAULT_ON true
 
-/* Firmware identity reported through the Witmod-compatible interface. */
-#define CMK87_SA_MANUFACTURER_CODE "FL"
-#define CMK87_SA_MODEL_NAME "K217RGB"
-#define CMK87_SA_FIRMWARE_VERSION "v0.00.03"
-
-#if defined(VIA_ENABLE)
-#    define CMK87_SA_FIRMWARE_VERSION_STRING "QMK/VIA " CMK87_SA_FIRMWARE_VERSION
-#else
-#    define CMK87_SA_FIRMWARE_VERSION_STRING "QMK " CMK87_SA_FIRMWARE_VERSION
-#endif
-
-/* Matrix debounce interval in milliseconds. */
+/* Default: defer key-down transitions until stable; report key-up immediately. */
 #define DEBOUNCE 5
 
 /* Keyboard-specific controls. */
@@ -54,7 +43,18 @@
 #define CMK87_SA_SWITCH_DEBOUNCE_SAMPLES 4U
 
 /* Keyboard-specific VIA values. */
-#define VIA_FIRMWARE_VERSION 0x00000003U
+#define VIA_FIRMWARE_VERSION 0x00000001U
+
+/* Firmware identity reported through the Witmod-compatible interface. */
+#define CMK87_SA_MANUFACTURER_CODE "FL"
+#define CMK87_SA_MODEL_NAME "K217RGB"
+#define CMK87_SA_FIRMWARE_VERSION "v0.0.0.1"
+
+#if defined(VIA_ENABLE)
+#    define CMK87_SA_FIRMWARE_VERSION_STRING "QMK/VIA " CMK87_SA_FIRMWARE_VERSION
+#else
+#    define CMK87_SA_FIRMWARE_VERSION_STRING "QMK " CMK87_SA_FIRMWARE_VERSION
+#endif
 
 /*
  * Flash CoW EEPROM storage occupies 48 APROM pages before the final APROM page

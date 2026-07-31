@@ -2,7 +2,7 @@
     "name": "FL.Esports CMK87-SA",
     "vendorId": "0x0416",
     "productId": "0xC345",
-    "firmwareVersion": 3,
+    "firmwareVersion": 1,
     "matrix": {
         "rows": 6,
         "cols": 17
@@ -73,6 +73,49 @@
                             "type": "range",
                             "options": [0, 255],
                             "content": ["id_cmk87_sa_indicator_brightness", 0, 1]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "label": "Debounce",
+            "content": [
+                {
+                    "label": "Matrix",
+                    "content": [
+                        {
+                            "label": "Algorithm",
+                            "type": "dropdown",
+                            "options": [
+                                ["Symmetric - Global (all keys share one timer)", 0],
+                                ["Symmetric - Per Key (each key has its own timer)", 1],
+                                ["Deferred Press Only (press delayed, release instant)", 2]
+                            ],
+                            "content": ["id_cmk87_sa_debounce_algorithm", 0, 2]
+                        },
+                        {
+                            "label": "Time",
+                            "type": "dropdown",
+                            "options": [
+                                "0 ms - Disabled",
+                                "1 ms",
+                                "2 ms",
+                                "3 ms",
+                                "4 ms",
+                                "5 ms",
+                                "6 ms",
+                                "7 ms",
+                                "8 ms",
+                                "9 ms",
+                                "10 ms",
+                                "11 ms",
+                                "12 ms",
+                                "13 ms",
+                                "14 ms",
+                                "15 ms"
+                            ],
+                            "content": ["id_cmk87_sa_debounce_time", 0, 3]
                         }
                     ]
                 }
