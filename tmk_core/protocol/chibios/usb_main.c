@@ -523,6 +523,34 @@ void raw_hid_task(void) {
 
 #endif
 
+#ifdef CUSTOM_HID_INTERFACES
+#    define CUSTOM_HID_API_DEFINITIONS(upper, lower, epsize, report_size) \
+        bool custom_hid_##lower##_send(uint8_t *data, uint8_t length) {                     \
+            if (length != epsize) {                                                         \
+                return false;                                                               \
+            }                                                                               \
+            return send_report(USB_ENDPOINT_IN_CUSTOM_HID_##upper, data, length);           \
+        }                                                                                   \
+        __attribute__((weak)) void custom_hid_##lower##_receive(uint8_t *data, uint8_t length) { \
+            (void)data;                                                                     \
+            (void)length;                                                                   \
+        }
+CUSTOM_HID_INTERFACES(CUSTOM_HID_API_DEFINITIONS)
+#    undef CUSTOM_HID_API_DEFINITIONS
+
+void custom_hid_task(void) {
+#    define CUSTOM_HID_RECEIVE_TASK(upper, lower, epsize, report_size) \
+        do {                                                                                \
+            uint8_t buffer[epsize];                                                         \
+            while (receive_report(USB_ENDPOINT_OUT_CUSTOM_HID_##upper, buffer, sizeof(buffer))) { \
+                custom_hid_##lower##_receive(buffer, sizeof(buffer));                       \
+            }                                                                               \
+        } while (0);
+    CUSTOM_HID_INTERFACES(CUSTOM_HID_RECEIVE_TASK)
+#    undef CUSTOM_HID_RECEIVE_TASK
+}
+#endif
+
 #ifdef MIDI_ENABLE
 
 void send_midi_packet(MIDI_EventPacket_t *event) {

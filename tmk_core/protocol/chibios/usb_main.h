@@ -34,6 +34,15 @@ void restart_usb_driver(USBDriver *usbp);
 
 bool send_report(usb_endpoint_in_lut_t endpoint, void *report, size_t size);
 
+#ifdef CUSTOM_HID_INTERFACES
+#    define CUSTOM_HID_API_DECLARATIONS(upper, lower, epsize, report_size) \
+        bool custom_hid_##lower##_send(uint8_t *data, uint8_t length);                       \
+        void custom_hid_##lower##_receive(uint8_t *data, uint8_t length);
+CUSTOM_HID_INTERFACES(CUSTOM_HID_API_DECLARATIONS)
+#    undef CUSTOM_HID_API_DECLARATIONS
+void custom_hid_task(void);
+#endif
+
 /* ---------------
  * USB Event queue
  * ---------------

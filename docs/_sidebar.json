@@ -126,6 +126,7 @@
                     { "text": "Caps Word", "link": "/features/caps_word" },
                     { "text": "Combos", "link": "/features/combo" },
                     { "text": "Debounce API", "link": "/feature_debounce_type" },
+                    { "text": "Custom HID Interfaces", "link": "/features/custom_hid_interfaces" },
                     { "text": "Digitizer", "link": "/features/digitizer" },
                     { "text": "EEPROM", "link": "/feature_eeprom" },
                     { "text": "Key Lock", "link": "/features/key_lock" },

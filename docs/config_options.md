@@ -449,6 +449,7 @@ The following features can require separate endpoints:
 * `NKRO_ENABLE`
 * `MIDI_ENABLE`
 * `RAW_ENABLE`
+* `CUSTOM_HID_INTERFACES`
 * `VIRTSER_ENABLE`
 
 In order to improve utilisation of the endpoints, the HID features can be combined to use a single endpoint.

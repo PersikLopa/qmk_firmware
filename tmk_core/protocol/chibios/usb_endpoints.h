@@ -43,6 +43,14 @@
 #    define RAW_OUT_CAPACITY USB_DEFAULT_BUFFER_CAPACITY
 #endif
 
+#if !defined(CUSTOM_HID_IN_CAPACITY)
+#    define CUSTOM_HID_IN_CAPACITY 1
+#endif
+
+#if !defined(CUSTOM_HID_OUT_CAPACITY)
+#    define CUSTOM_HID_OUT_CAPACITY 1
+#endif
+
 #if !defined(MIDI_STREAM_IN_CAPACITY)
 #    define MIDI_STREAM_IN_CAPACITY USB_DEFAULT_BUFFER_CAPACITY
 #endif
@@ -90,6 +98,12 @@ typedef enum {
     USB_ENDPOINT_IN_RAW,
 #endif
 
+#if defined(CUSTOM_HID_INTERFACES)
+#    define CUSTOM_HID_IN_LUT_ENUM(upper, lower, epsize, report_size) USB_ENDPOINT_IN_CUSTOM_HID_##upper,
+    CUSTOM_HID_INTERFACES(CUSTOM_HID_IN_LUT_ENUM)
+#    undef CUSTOM_HID_IN_LUT_ENUM
+#endif
+
 #if defined(MIDI_ENABLE)
     USB_ENDPOINT_IN_MIDI,
 #endif
@@ -126,6 +140,11 @@ extern usb_endpoint_in_lut_t usb_endpoint_interface_lut[TOTAL_INTERFACES];
 typedef enum {
 #if defined(RAW_ENABLE)
     USB_ENDPOINT_OUT_RAW,
+#endif
+#if defined(CUSTOM_HID_INTERFACES)
+#    define CUSTOM_HID_OUT_LUT_ENUM(upper, lower, epsize, report_size) USB_ENDPOINT_OUT_CUSTOM_HID_##upper,
+    CUSTOM_HID_INTERFACES(CUSTOM_HID_OUT_LUT_ENUM)
+#    undef CUSTOM_HID_OUT_LUT_ENUM
 #endif
 #if defined(MIDI_ENABLE)
     USB_ENDPOINT_OUT_MIDI,

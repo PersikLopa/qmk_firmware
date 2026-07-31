@@ -53,6 +53,13 @@
 #endif
 
 /*
+ * A keyboard may define CUSTOM_HID_INTERFACES(X) as an X-macro list whose
+ * entries are (uppercase name, API suffix, endpoint size, report descriptor
+ * size). The descriptor symbol is custom_hid_<API suffix>_report_descriptor.
+ * Interfaces and endpoints are generated at compile time.
+ */
+
+/*
  * USB descriptor structure
  */
 typedef struct {
@@ -76,6 +83,16 @@ typedef struct {
     USB_HID_Descriptor_HID_t   Raw_HID;
     USB_Descriptor_Endpoint_t  Raw_INEndpoint;
     USB_Descriptor_Endpoint_t  Raw_OUTEndpoint;
+#endif
+
+#ifdef CUSTOM_HID_INTERFACES
+#    define CUSTOM_HID_DESCRIPTOR_FIELDS(upper, lower, epsize, report_size) \
+        USB_Descriptor_Interface_t CustomHID_##upper##_Interface;                          \
+        USB_HID_Descriptor_HID_t CustomHID_##upper##_HID;                                 \
+        USB_Descriptor_Endpoint_t CustomHID_##upper##_INEndpoint;                          \
+        USB_Descriptor_Endpoint_t CustomHID_##upper##_OUTEndpoint;
+    CUSTOM_HID_INTERFACES(CUSTOM_HID_DESCRIPTOR_FIELDS)
+#    undef CUSTOM_HID_DESCRIPTOR_FIELDS
 #endif
 
 #if defined(MOUSE_ENABLE) && !defined(MOUSE_SHARED_EP)
@@ -164,6 +181,12 @@ enum usb_interfaces {
     RAW_INTERFACE,
 #endif
 
+#ifdef CUSTOM_HID_INTERFACES
+#    define CUSTOM_HID_INTERFACE_ENUM(upper, lower, epsize, report_size) CUSTOM_HID_##upper##_INTERFACE,
+    CUSTOM_HID_INTERFACES(CUSTOM_HID_INTERFACE_ENUM)
+#    undef CUSTOM_HID_INTERFACE_ENUM
+#endif
+
 #if defined(MOUSE_ENABLE) && !defined(MOUSE_SHARED_EP)
     MOUSE_INTERFACE,
 #endif
@@ -227,6 +250,17 @@ enum usb_endpoints {
 #    endif
 #endif
 
+#ifdef CUSTOM_HID_INTERFACES
+#    define CUSTOM_HID_IN_ENDPOINT_ENUM(upper, lower, epsize, report_size) CUSTOM_HID_##upper##_IN_EPNUM = NEXT_EPNUM,
+    CUSTOM_HID_INTERFACES(CUSTOM_HID_IN_ENDPOINT_ENUM)
+#    undef CUSTOM_HID_IN_ENDPOINT_ENUM
+#    ifndef USB_ENDPOINTS_ARE_REORDERABLE
+#        define CUSTOM_HID_OUT_ENDPOINT_ENUM(upper, lower, epsize, report_size) CUSTOM_HID_##upper##_OUT_EPNUM = NEXT_EPNUM,
+    CUSTOM_HID_INTERFACES(CUSTOM_HID_OUT_ENDPOINT_ENUM)
+#        undef CUSTOM_HID_OUT_ENDPOINT_ENUM
+#    endif
+#endif
+
 #ifdef SHARED_EP_ENABLE
     SHARED_IN_EPNUM = NEXT_EPNUM,
 #endif
@@ -270,6 +304,15 @@ enum usb_endpoints {
 #    endif
 #endif
 };
+
+#ifdef CUSTOM_HID_INTERFACES
+#    define CUSTOM_HID_IN_EPNUM(upper) CUSTOM_HID_##upper##_IN_EPNUM
+#    ifdef USB_ENDPOINTS_ARE_REORDERABLE
+#        define CUSTOM_HID_OUT_EPNUM(upper) CUSTOM_HID_##upper##_IN_EPNUM
+#    else
+#        define CUSTOM_HID_OUT_EPNUM(upper) CUSTOM_HID_##upper##_OUT_EPNUM
+#    endif
+#endif
 
 #ifdef PROTOCOL_LUFA
 // LUFA tells us total endpoints including control

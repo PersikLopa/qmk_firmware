@@ -41,6 +41,12 @@
 #include "usb_descriptor.h"
 #include "usb_descriptor_common.h"
 
+#ifdef CUSTOM_HID_INTERFACES
+#    define CUSTOM_HID_REPORT_DESCRIPTOR_EXTERN(upper, lower, epsize, report_size) extern const uint8_t custom_hid_##lower##_report_descriptor[report_size];
+CUSTOM_HID_INTERFACES(CUSTOM_HID_REPORT_DESCRIPTOR_EXTERN)
+#    undef CUSTOM_HID_REPORT_DESCRIPTOR_EXTERN
+#endif
+
 #ifdef JOYSTICK_ENABLE
 #    include "joystick.h"
 #endif
@@ -641,6 +647,44 @@ const USB_Descriptor_Configuration_t PROGMEM ConfigurationDescriptor = {
         .EndpointSize           = RAW_EPSIZE,
         .PollingIntervalMS      = 0x01
     },
+#endif
+
+#ifdef CUSTOM_HID_INTERFACES
+#    define CUSTOM_HID_CONFIGURATION_DESCRIPTOR(upper, lower, epsize, report_size) \
+        .CustomHID_##upper##_Interface = {                                                        \
+            .Header = {.Size = sizeof(USB_Descriptor_Interface_t), .Type = DTYPE_Interface},      \
+            .InterfaceNumber = CUSTOM_HID_##upper##_INTERFACE,                                    \
+            .AlternateSetting = 0x00,                                                             \
+            .TotalEndpoints = 2,                                                                  \
+            .Class = HID_CSCP_HIDClass,                                                           \
+            .SubClass = HID_CSCP_NonBootSubclass,                                                 \
+            .Protocol = HID_CSCP_NonBootProtocol,                                                 \
+            .InterfaceStrIndex = NO_DESCRIPTOR,                                                   \
+        },                                                                                         \
+        .CustomHID_##upper##_HID = {                                                              \
+            .Header = {.Size = sizeof(USB_HID_Descriptor_HID_t), .Type = HID_DTYPE_HID},           \
+            .HIDSpec = VERSION_BCD(1, 1, 1),                                                      \
+            .CountryCode = 0x00,                                                                  \
+            .TotalReportDescriptors = 1,                                                          \
+            .HIDReportType = HID_DTYPE_Report,                                                     \
+            .HIDReportLength = report_size,                                                       \
+        },                                                                                         \
+        .CustomHID_##upper##_INEndpoint = {                                                       \
+            .Header = {.Size = sizeof(USB_Descriptor_Endpoint_t), .Type = DTYPE_Endpoint},         \
+            .EndpointAddress = (ENDPOINT_DIR_IN | CUSTOM_HID_IN_EPNUM(upper)),                     \
+            .Attributes = (EP_TYPE_INTERRUPT | ENDPOINT_ATTR_NO_SYNC | ENDPOINT_USAGE_DATA),       \
+            .EndpointSize = epsize,                                                               \
+            .PollingIntervalMS = 0x01,                                                            \
+        },                                                                                         \
+        .CustomHID_##upper##_OUTEndpoint = {                                                      \
+            .Header = {.Size = sizeof(USB_Descriptor_Endpoint_t), .Type = DTYPE_Endpoint},         \
+            .EndpointAddress = (ENDPOINT_DIR_OUT | CUSTOM_HID_OUT_EPNUM(upper)),                   \
+            .Attributes = (EP_TYPE_INTERRUPT | ENDPOINT_ATTR_NO_SYNC | ENDPOINT_USAGE_DATA),       \
+            .EndpointSize = epsize,                                                               \
+            .PollingIntervalMS = 0x01,                                                            \
+        },
+    CUSTOM_HID_INTERFACES(CUSTOM_HID_CONFIGURATION_DESCRIPTOR)
+#    undef CUSTOM_HID_CONFIGURATION_DESCRIPTOR
 #endif
 
 #if defined(MOUSE_ENABLE) && !defined(MOUSE_SHARED_EP)
@@ -1285,6 +1329,16 @@ uint16_t get_usb_descriptor(const uint16_t wValue, const uint16_t wIndex, const 
                     break;
 #endif
 
+#ifdef CUSTOM_HID_INTERFACES
+#    define CUSTOM_HID_HID_DESCRIPTOR_CASE(upper, lower, epsize, report_size) \
+        case CUSTOM_HID_##upper##_INTERFACE:                                                       \
+            Address = &ConfigurationDescriptor.CustomHID_##upper##_HID;                            \
+            Size    = sizeof(USB_HID_Descriptor_HID_t);                                            \
+            break;
+                CUSTOM_HID_INTERFACES(CUSTOM_HID_HID_DESCRIPTOR_CASE)
+#    undef CUSTOM_HID_HID_DESCRIPTOR_CASE
+#endif
+
 #ifdef CONSOLE_ENABLE
                 case CONSOLE_INTERFACE:
                     Address = &ConfigurationDescriptor.Console_HID;
@@ -1340,6 +1394,16 @@ uint16_t get_usb_descriptor(const uint16_t wValue, const uint16_t wIndex, const 
                     Size    = sizeof(RawReport);
 
                     break;
+#endif
+
+#ifdef CUSTOM_HID_INTERFACES
+#    define CUSTOM_HID_REPORT_DESCRIPTOR_CASE(upper, lower, epsize, report_size) \
+        case CUSTOM_HID_##upper##_INTERFACE:                                                        \
+            Address = custom_hid_##lower##_report_descriptor;                                      \
+            Size    = report_size;                                                                  \
+            break;
+                CUSTOM_HID_INTERFACES(CUSTOM_HID_REPORT_DESCRIPTOR_CASE)
+#    undef CUSTOM_HID_REPORT_DESCRIPTOR_CASE
 #endif
 
 #ifdef CONSOLE_ENABLE

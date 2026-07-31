@@ -203,6 +203,9 @@ void protocol_pre_task(void) {
 }
 
 void protocol_post_task(void) {
+#ifdef CUSTOM_HID_INTERFACES
+    custom_hid_task();
+#endif
 #ifdef VIRTSER_ENABLE
     virtser_task();
 #endif

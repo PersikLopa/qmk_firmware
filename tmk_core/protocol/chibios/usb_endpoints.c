@@ -80,6 +80,16 @@ usb_endpoint_in_t usb_endpoints_in[USB_ENDPOINT_IN_COUNT] = {
 #    endif
 #endif
 
+#if defined(CUSTOM_HID_INTERFACES)
+#    if defined(USB_ENDPOINTS_ARE_REORDERABLE)
+#        define CUSTOM_HID_IN_ENDPOINT(upper, lower, epsize, report_size) [USB_ENDPOINT_IN_CUSTOM_HID_##upper] = QMK_USB_ENDPOINT_IN_SHARED(USB_EP_MODE_TYPE_INTR, epsize, CUSTOM_HID_IN_EPNUM(upper), CUSTOM_HID_IN_CAPACITY, NULL, QMK_USB_REPORT_STORAGE_DEFAULT(epsize)),
+#    else
+#        define CUSTOM_HID_IN_ENDPOINT(upper, lower, epsize, report_size) [USB_ENDPOINT_IN_CUSTOM_HID_##upper] = QMK_USB_ENDPOINT_IN(USB_EP_MODE_TYPE_INTR, epsize, CUSTOM_HID_IN_EPNUM(upper), CUSTOM_HID_IN_CAPACITY, NULL, QMK_USB_REPORT_STORAGE_DEFAULT(epsize)),
+#    endif
+    CUSTOM_HID_INTERFACES(CUSTOM_HID_IN_ENDPOINT)
+#    undef CUSTOM_HID_IN_ENDPOINT
+#endif
+
 #if defined(MIDI_ENABLE)
 #    if defined(USB_ENDPOINTS_ARE_REORDERABLE)
     [USB_ENDPOINT_IN_MIDI] = QMK_USB_ENDPOINT_IN_SHARED(USB_EP_MODE_TYPE_BULK, MIDI_STREAM_EPSIZE, MIDI_STREAM_IN_EPNUM, MIDI_STREAM_IN_CAPACITY, NULL, NULL),
@@ -105,6 +115,12 @@ usb_endpoint_in_lut_t usb_endpoint_interface_lut[TOTAL_INTERFACES] = {
 
 #if defined(RAW_ENABLE)
     [RAW_INTERFACE] = USB_ENDPOINT_IN_RAW,
+#endif
+
+#if defined(CUSTOM_HID_INTERFACES)
+#    define CUSTOM_HID_INTERFACE_LUT(upper, lower, epsize, report_size) [CUSTOM_HID_##upper##_INTERFACE] = USB_ENDPOINT_IN_CUSTOM_HID_##upper,
+    CUSTOM_HID_INTERFACES(CUSTOM_HID_INTERFACE_LUT)
+#    undef CUSTOM_HID_INTERFACE_LUT
 #endif
 
 #if defined(MOUSE_ENABLE) && !defined(MOUSE_SHARED_EP)
@@ -140,6 +156,12 @@ usb_endpoint_in_lut_t usb_endpoint_interface_lut[TOTAL_INTERFACES] = {
 usb_endpoint_out_t usb_endpoints_out[USB_ENDPOINT_OUT_COUNT] = {
 #if defined(RAW_ENABLE)
     [USB_ENDPOINT_OUT_RAW] = QMK_USB_ENDPOINT_OUT(USB_EP_MODE_TYPE_INTR, RAW_EPSIZE, RAW_OUT_EPNUM, RAW_OUT_CAPACITY),
+#endif
+
+#if defined(CUSTOM_HID_INTERFACES)
+#    define CUSTOM_HID_OUT_ENDPOINT(upper, lower, epsize, report_size) [USB_ENDPOINT_OUT_CUSTOM_HID_##upper] = QMK_USB_ENDPOINT_OUT(USB_EP_MODE_TYPE_INTR, epsize, CUSTOM_HID_OUT_EPNUM(upper), CUSTOM_HID_OUT_CAPACITY),
+    CUSTOM_HID_INTERFACES(CUSTOM_HID_OUT_ENDPOINT)
+#    undef CUSTOM_HID_OUT_ENDPOINT
 #endif
 
 #if defined(MIDI_ENABLE)
