@@ -10,4 +10,8 @@
 #define HAL_USE_GPT TRUE
 #define HAL_USE_WDG FALSE
 
+#ifndef HAL_USE_EFL
+#    define HAL_USE_EFL TRUE
+#endif
+
 #include_next <halconf.h>

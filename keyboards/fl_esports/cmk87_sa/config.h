@@ -21,8 +21,25 @@
 /* M252 exposes a 96-bit UID, serialized as 24 hexadecimal USB string characters. */
 #define SERIAL_NUMBER_LENGTH 24U
 
+/* M252 logical endpoints natively pair one OUT and one IN hardware slot. */
+#define USB_ENDPOINTS_ARE_REORDERABLE
+
+/* name, API suffix, endpoint size, report descriptor size */
+#define CUSTOM_HID_INTERFACES(X) X(WITMOD, witmod, 64U, 32U)
+
 /* NKRO is available and enabled by default. */
 #define NKRO_DEFAULT_ON true
+
+/* Firmware identity reported through the Witmod-compatible interface. */
+#define CMK87_SA_MANUFACTURER_CODE "FL"
+#define CMK87_SA_MODEL_NAME "K217RGB"
+#define CMK87_SA_FIRMWARE_VERSION "v0.00.03"
+
+#if defined(VIA_ENABLE)
+#    define CMK87_SA_FIRMWARE_VERSION_STRING "QMK/VIA " CMK87_SA_FIRMWARE_VERSION
+#else
+#    define CMK87_SA_FIRMWARE_VERSION_STRING "QMK " CMK87_SA_FIRMWARE_VERSION
+#endif
 
 /* Matrix debounce interval in milliseconds. */
 #define DEBOUNCE 5

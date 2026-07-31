@@ -43,6 +43,16 @@ INCLUDE rules.ld
 
 SECTIONS
 {
+    .firmware_build 0x0000FE00 :
+    {
+        KEEP(*(.firmware_build))
+    } > flash6
+
+    .firmware_product 0x0000FE1C :
+    {
+        KEEP(*(.firmware_product))
+    } > flash6
+
     .ldrom_contract_marker 0x0000FE50 :
     {
         KEEP(*(.ldrom_contract_marker))
@@ -61,6 +71,10 @@ SECTIONS
 
 ASSERT(SIZEOF(.ldrom_contract_marker) == 4,
        "LDROM APROM-valid marker is missing")
+ASSERT(SIZEOF(.firmware_build) == 28,
+       "Witmod firmware build identity must occupy 28 bytes")
+ASSERT(SIZEOF(.firmware_product) == 50,
+       "Witmod firmware product identity must occupy 50 bytes")
 ASSERT(SIZEOF(.ldrom_probe_params) == 4,
        "LDROM matrix-probe parameters are missing")
 ASSERT(SIZEOF(.aprom_image_end) == 4,
