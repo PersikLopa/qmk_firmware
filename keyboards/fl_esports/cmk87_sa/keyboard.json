@@ -21,6 +21,9 @@
             "driver": "embedded_flash"
         }
     },
+    "dynamic_keymap": {
+        "layer_count": 16
+    },
     "features": {
         "bootmagic": false,
         "extrakey": true,

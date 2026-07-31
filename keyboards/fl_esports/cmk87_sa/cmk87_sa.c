@@ -7,6 +7,10 @@
 #include "timer.h"
 #include "usb_device_state.h"
 
+#if defined(VIA_ENABLE)
+#    include "via.h"
+#endif
+
 #define CMK87_SA_EECONFIG_VERSION 0x434D0100U
 #define CMK87_SA_EECONFIG_VERSION_MASK 0xFFFFFF00U
 
@@ -55,6 +59,7 @@ static debounced_switch_t cmk87_sa_host_mode_switch;
 static debounced_switch_t cmk87_sa_matrix_lock_switch;
 static bool               cmk87_sa_indicator_state[CMK87_SA_BOARD_INDICATOR_COUNT];
 static uint8_t            cmk87_sa_indicator_brightness = CMK87_SA_INDICATOR_BRIGHTNESS;
+static bool               cmk87_sa_config_dirty;
 
 static inline uint32_t cmk87_sa_config_eeprom_value(void) {
     return CMK87_SA_EECONFIG_VERSION | cmk87_sa_indicator_brightness;
@@ -62,6 +67,7 @@ static inline uint32_t cmk87_sa_config_eeprom_value(void) {
 
 void eeconfig_init_kb(void) {
     cmk87_sa_indicator_brightness = CMK87_SA_INDICATOR_BRIGHTNESS;
+    cmk87_sa_config_dirty = false;
     eeconfig_update_kb(cmk87_sa_config_eeprom_value());
     eeconfig_init_user();
 }
@@ -75,6 +81,16 @@ static inline void cmk87_sa_load_config(void) {
         cmk87_sa_indicator_brightness = CMK87_SA_INDICATOR_BRIGHTNESS;
         eeconfig_update_kb(cmk87_sa_config_eeprom_value());
     }
+    cmk87_sa_config_dirty = false;
+}
+
+static inline void cmk87_sa_save_config(void) {
+    if (!cmk87_sa_config_dirty) {
+        return;
+    }
+
+    eeconfig_update_kb(cmk87_sa_config_eeprom_value());
+    cmk87_sa_config_dirty = false;
 }
 
 static inline void cmk87_sa_clear_keyboard_state(void) {
@@ -91,6 +107,16 @@ static inline void cmk87_sa_apply_indicators(void) {
     }
 
     witmod_m252_scan_rgb_set_indicators(levels);
+}
+
+static inline void cmk87_sa_set_indicator_brightness(uint8_t brightness) {
+    if (cmk87_sa_indicator_brightness == brightness) {
+        return;
+    }
+
+    cmk87_sa_indicator_brightness = brightness;
+    cmk87_sa_config_dirty         = true;
+    cmk87_sa_apply_indicators();
 }
 
 static inline void cmk87_sa_update_win_lock_indicator(void) {
@@ -174,3 +200,48 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
 
     return process_record_user(keycode, record);
 }
+
+#if defined(VIA_ENABLE)
+
+enum {
+    CMK87_SA_VIA_VALUE_INDICATOR_BRIGHTNESS = 1U,
+};
+
+void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
+    if (length == 0U) {
+        return;
+    }
+
+    if (length < 2U || data[1] != id_custom_channel) {
+        data[0] = id_unhandled;
+        return;
+    }
+
+    switch (data[0]) {
+        case id_custom_get_value:
+            if (length >= 4U) {
+                switch (data[2]) {
+                    case CMK87_SA_VIA_VALUE_INDICATOR_BRIGHTNESS:
+                        data[3] = cmk87_sa_indicator_brightness;
+                        return;
+                }
+            }
+            break;
+        case id_custom_set_value:
+            if (length >= 4U) {
+                switch (data[2]) {
+                    case CMK87_SA_VIA_VALUE_INDICATOR_BRIGHTNESS:
+                        cmk87_sa_set_indicator_brightness(data[3]);
+                        return;
+                }
+            }
+            break;
+        case id_custom_save:
+            cmk87_sa_save_config();
+            return;
+    }
+
+    data[0] = id_unhandled;
+}
+
+#endif

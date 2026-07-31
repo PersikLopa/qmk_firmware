@@ -15,6 +15,10 @@
 /* The populated matrix uses PC0..PC4 and PD3; keep the unpopulated PC5 free. */
 #define WITMOD_M252_SCAN_RGB_PRECHARGE_PC_PINS 0, 1, 2, 3, 4
 
+/* VIA uses sixteen dynamic layers and sixty-four macro slots. */
+#define DYNAMIC_KEYMAP_MACRO_COUNT 64U
+#define DEFAULT_LAYER_STATE_IS_VALUE_NOT_BITMASK
+
 /* Full-speed keyboard interrupt polling interval. */
 #define USB_POLLING_INTERVAL_MS 1
 
@@ -49,6 +53,9 @@
 #define CMK87_SA_SWITCH_POLL_MS 10U
 #define CMK87_SA_SWITCH_DEBOUNCE_SAMPLES 4U
 
+/* Keyboard-specific VIA values. */
+#define VIA_FIRMWARE_VERSION 0x00000003U
+
 /*
  * Flash CoW EEPROM storage occupies 48 APROM pages before the final APROM page
  * containing the Witmod LDROM contract. Each 512-byte page has a 16-byte commit
@@ -60,7 +67,7 @@
 #define EEPROM_FLASH_COW_EFL_PAGE_SIZE 0x200U
 #define EEPROM_FLASH_COW_LOGICAL_PAGE_COUNT 24U
 
-/* Coalesce repeated configuration changes before starting an APROM page write. */
+/* Coalesce repeated RGB/VIA changes before starting an APROM page write. */
 #define EEPROM_FLASH_COW_FLUSH_MS 500U
 
 /* This board uses its multiplexed RGB Matrix driver, never RGB Lighting. */
