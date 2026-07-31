@@ -175,7 +175,7 @@ ifeq ($(strip $(QUANTUM_PAINTER_ENABLE)), yes)
     include $(QUANTUM_DIR)/painter/rules.mk
 endif
 
-VALID_EEPROM_DRIVER_TYPES := vendor custom transient i2c spi wear_leveling legacy_stm32_flash
+VALID_EEPROM_DRIVER_TYPES := vendor custom transient i2c spi wear_leveling flash_cow legacy_stm32_flash
 EEPROM_DRIVER ?= vendor
 ifneq ($(strip $(EEPROM_DRIVER)),none)
   ifeq ($(filter $(EEPROM_DRIVER),$(VALID_EEPROM_DRIVER_TYPES)),)
@@ -193,6 +193,10 @@ ifneq ($(strip $(EEPROM_DRIVER)),none)
       # Wear-leveling EEPROM implementation
       OPT_DEFS += -DEEPROM_DRIVER -DEEPROM_WEAR_LEVELING
       SRC += eeprom_driver.c eeprom_wear_leveling.c
+    else ifeq ($(strip $(EEPROM_DRIVER)), flash_cow)
+      # Copy-on-write Flash EEPROM implementation
+      OPT_DEFS += -DEEPROM_DRIVER -DEEPROM_FLASH_COW
+      SRC += eeprom_driver.c eeprom_flash_cow.c
     else ifeq ($(strip $(EEPROM_DRIVER)), i2c)
       # External I2C EEPROM implementation
       OPT_DEFS += -DEEPROM_DRIVER -DEEPROM_I2C
@@ -253,6 +257,22 @@ ifneq ($(strip $(EEPROM_DRIVER)),none)
         OPT_DEFS += -DEEPROM_TEST_HARNESS
         SRC += eeprom.c
       endif
+    endif
+  endif
+endif
+
+VALID_FLASH_COW_DRIVER_TYPES := custom embedded_flash
+FLASH_COW_DRIVER ?= none
+ifneq ($(strip $(FLASH_COW_DRIVER)),none)
+  ifeq ($(filter $(FLASH_COW_DRIVER),$(VALID_FLASH_COW_DRIVER_TYPES)),)
+    $(call CATASTROPHIC_ERROR,Invalid FLASH_COW_DRIVER,FLASH_COW_DRIVER="$(FLASH_COW_DRIVER)" is not a valid Flash CoW backing driver)
+  else
+    OPT_DEFS += -DFLASH_COW_$(strip $(shell echo $(FLASH_COW_DRIVER) | tr '[:lower:]' '[:upper:]'))
+    COMMON_VPATH += $(PLATFORM_PATH)/$(PLATFORM_KEY)/$(DRIVER_DIR)/flash_cow
+    COMMON_VPATH += $(DRIVER_PATH)/flash_cow
+    ifeq ($(strip $(FLASH_COW_DRIVER)), embedded_flash)
+      OPT_DEFS += -DHAL_USE_EFL
+      SRC += flash_cow_efl.c
     endif
   endif
 endif

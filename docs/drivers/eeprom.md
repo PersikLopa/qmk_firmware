@@ -11,6 +11,7 @@ Driver                             | Description
 `EEPROM_DRIVER = spi`              | Supports writing to SPI-based 25xx EEPROM chips. See the driver section below.
 `EEPROM_DRIVER = transient`        | Fake EEPROM driver -- supports reading/writing to RAM, and will be discarded when power is lost.
 `EEPROM_DRIVER = wear_leveling`    | Frontend driver for the wear_leveling system, allowing for EEPROM emulation on top of flash -- both in-MCU and external SPI NOR flash.
+`EEPROM_DRIVER = flash_cow`         | Copy-on-write EEPROM frontend for flash storage. Its backing store is selected separately with `FLASH_COW_DRIVER`.
 
 ## Vendor Driver Configuration {#vendor-eeprom-driver-configuration}
 
@@ -91,6 +92,52 @@ The only configurable item for the transient EEPROM driver is its size:
 `#define TRANSIENT_EEPROM_SIZE` | Total size of the EEPROM storage in bytes | 64
 
 Default values and extended descriptions can be found in `drivers/eeprom/eeprom_transient.h`.
+
+## Flash CoW Driver Configuration {#flash-cow-eeprom-driver-configuration}
+
+The Flash CoW frontend stores each logical page as a checksummed copy-on-write
+record in an on-flash page log. A new record is committed only after its header
+and payload have been programmed, so the previous valid record remains
+available if power is lost during a write. Deferred writes are serviced
+automatically from QMK's housekeeping task.
+
+Select the backing store separately:
+
+Driver                                  | Description
+----------------------------------------|-------------------------------------------------------------
+`FLASH_COW_DRIVER = embedded_flash`      | ChibiOS EFL backing for flash embedded in the MCU.
+`FLASH_COW_DRIVER = custom`              | Board- or platform-provided backing implementation.
+
+The generic frontend is in `drivers/eeprom`; platform backing drivers are kept
+under the corresponding platform's `drivers/flash_cow` directory.
+
+Generic `config.h` overrides:
+
+`config.h` override                              | Description
+-------------------------------------------------|--------------------------------------------------------------
+`#define EEPROM_FLASH_COW_LOGICAL_PAGE_COUNT`     | Number of logical EEPROM pages exposed by the frontend.
+`#define EEPROM_FLASH_COW_FLUSH_MS`                | Delay used to coalesce repeated writes before programming.
+
+The current on-flash format uses a fixed 16-byte header and 32-bit program
+units. The physical page count must be twice the logical page count.
+
+### Flash CoW Embedded Flash Configuration {#flash-cow-efl-driver-configuration}
+
+The linker script must reserve the configured flash range and retain the
+`.eeprom_reserve` section there.
+
+`config.h` override                                  | Description
+-----------------------------------------------------|--------------------------------------------------------------
+`#define EEPROM_FLASH_COW_EFL_OFFSET`           | Byte offset of the reserved range in the EFL device.
+`#define EEPROM_FLASH_COW_EFL_SIZE`             | Total number of bytes reserved for physical page records.
+`#define EEPROM_FLASH_COW_EFL_PAGE_SIZE`        | EFL erase-sector size used by each physical record.
+
+The logical EEPROM size is calculated as:
+
+```c
+EEPROM_FLASH_COW_LOGICAL_PAGE_COUNT *
+    (EEPROM_FLASH_COW_EFL_PAGE_SIZE - 16U)
+```
 
 ## Wear-leveling Driver Configuration {#wear_leveling-eeprom-driver-configuration}
 

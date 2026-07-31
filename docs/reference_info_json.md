@@ -275,8 +275,11 @@ Configures the [EEPROM](drivers/eeprom) driver.
 
 * `eeprom`
     * `driver` <Badge type="info">String</Badge>
-        * The EEPROM backend to use. Must be one of `custom`, `i2c`, `legacy_stm32_flash`, `spi`, `transient`, `vendor`, `wear_leveling`.
+        * The EEPROM backend to use. Must be one of `custom`, `i2c`, `legacy_stm32_flash`, `flash_cow`, `spi`, `transient`, `vendor`, `wear_leveling`.
         * Default: `"vendor"`
+    * `flash_cow`
+        * `driver` <Badge type="info">String</Badge>
+            * The Flash CoW backing driver to use. Must be one of `embedded_flash`, `custom`.
     * `wear_leveling`
         * `driver` <Badge type="info">String</Badge>
             * The driver to use. Must be one of `embedded_flash`, `legacy`, `rp2040_flash`, `spi_flash`, `custom`.

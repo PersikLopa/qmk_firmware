@@ -37,6 +37,10 @@
 #    include "process_haptic.h"
 #endif
 
+#ifdef EEPROM_DRIVER
+#    include "eeprom_driver.h"
+#endif
+
 #ifdef JOYSTICK_ENABLE
 #    include "process_joystick.h"
 #endif
@@ -219,6 +223,10 @@ void shutdown_quantum(bool jump_to_bootloader) {
 
     shutdown_modules(jump_to_bootloader);
     shutdown_kb(jump_to_bootloader);
+
+#ifdef EEPROM_DRIVER
+    eeprom_driver_flush();
+#endif
 
 #if SHUTDOWN_DELAY > 0
     wait_ms(SHUTDOWN_DELAY);

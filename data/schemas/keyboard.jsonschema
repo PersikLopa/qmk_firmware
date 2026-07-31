@@ -348,6 +348,16 @@
         "eeprom": {
             "properties": {
                 "driver": {"type": "string"},
+                "flash_cow": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "driver": {
+                            "type": "string",
+                            "enum": ["none", "custom", "embedded_flash"]
+                        }
+                    }
+                },
                 "wear_leveling": {
                     "type": "object",
                     "additionalProperties": false,
