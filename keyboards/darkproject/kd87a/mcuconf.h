@@ -1,0 +1,28 @@
+// Copyright 2026
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#ifndef MCUCONF_H
+#define MCUCONF_H
+
+#define M251_MCUCONF TRUE
+
+#define M251_NO_INIT FALSE
+#define M251_HCLK_SRC M251_HCLKSRC_HIRC
+#define M251_HCLK_DIV 1
+#define M251_HCLK __HIRC
+
+#define M251_ST_IRQ_PRIORITY 3
+#define M251_ST_CLK M251_HCLK
+#define M251_ST_USE_TIMER 0
+
+#define M251_GPT_USE_TMR1 TRUE
+#define M251_GPT_TMR1_IRQ_PRIORITY 3
+
+#define M251_USB_USE_USBD1 TRUE
+#define M251_USB_IRQ_PRIORITY 3
+#define M251_USB_SRC M251_USBSRC_HIRC
+#define M251_USB_DIV 1
+#define M251_USB_USE_HIRC_TRIM TRUE
+#define M251_USB_HIRC_TRIM_BOUNDARY 10U
+
+#endif

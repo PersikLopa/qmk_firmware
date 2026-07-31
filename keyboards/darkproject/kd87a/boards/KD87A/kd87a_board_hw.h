@@ -1,0 +1,11 @@
+// Copyright 2026
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#pragma once
+
+enum {
+    KD87A_BOARD_INDICATOR_CAPS_LOCK,
+    KD87A_BOARD_INDICATOR_SCROLL_LOCK,
+    KD87A_BOARD_INDICATOR_WIN_LOCK,
+    KD87A_BOARD_INDICATOR_COUNT,
+};
