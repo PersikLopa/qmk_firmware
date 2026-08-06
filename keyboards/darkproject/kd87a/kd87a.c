@@ -13,8 +13,6 @@
 
 #define KD87A_EECONFIG_VERSION 0xC2000000U
 #define KD87A_EECONFIG_VERSION_MASK 0xFF000000U
-#define KD87A_EECONFIG_LEGACY_INDICATOR_VERSION 0x434D0100U
-#define KD87A_EECONFIG_LEGACY_INDICATOR_MASK 0xFFFFFF00U
 
 static bool    kd87a_indicator_state[KD87A_BOARD_INDICATOR_COUNT];
 static uint8_t kd87a_indicator_brightness = KD87A_INDICATOR_BRIGHTNESS;
@@ -52,11 +50,6 @@ static inline void kd87a_load_config(void) {
             debounce_ms = KD87A_DEBOUNCE_TIME_MAX;
             rewrite     = true;
         }
-    } else if ((value & KD87A_EECONFIG_LEGACY_INDICATOR_MASK) == KD87A_EECONFIG_LEGACY_INDICATOR_VERSION) {
-        kd87a_indicator_brightness = (uint8_t)value;
-        algorithm                     = KD87A_DEBOUNCE_ALGORITHM_DEFAULT;
-        debounce_ms                   = DEBOUNCE;
-        rewrite                       = true;
     } else {
         kd87a_indicator_brightness = KD87A_INDICATOR_BRIGHTNESS;
         algorithm                     = KD87A_DEBOUNCE_ALGORITHM_DEFAULT;

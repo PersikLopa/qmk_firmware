@@ -14,8 +14,6 @@
 
 #define CMK87_SA_EECONFIG_VERSION 0xC2000000U
 #define CMK87_SA_EECONFIG_VERSION_MASK 0xFF000000U
-#define CMK87_SA_EECONFIG_LEGACY_INDICATOR_VERSION 0x434D0100U
-#define CMK87_SA_EECONFIG_LEGACY_INDICATOR_MASK 0xFFFFFF00U
 
 typedef struct {
     bool     active;
@@ -96,11 +94,6 @@ static inline void cmk87_sa_load_config(void) {
             debounce_ms = CMK87_SA_DEBOUNCE_TIME_MAX;
             rewrite     = true;
         }
-    } else if ((value & CMK87_SA_EECONFIG_LEGACY_INDICATOR_MASK) == CMK87_SA_EECONFIG_LEGACY_INDICATOR_VERSION) {
-        cmk87_sa_indicator_brightness = (uint8_t)value;
-        algorithm                     = CMK87_SA_DEBOUNCE_ALGORITHM_DEFAULT;
-        debounce_ms                   = DEBOUNCE;
-        rewrite                       = true;
     } else {
         cmk87_sa_indicator_brightness = CMK87_SA_INDICATOR_BRIGHTNESS;
         algorithm                     = CMK87_SA_DEBOUNCE_ALGORITHM_DEFAULT;
