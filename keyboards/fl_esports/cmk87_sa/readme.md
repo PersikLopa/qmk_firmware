@@ -22,20 +22,26 @@ The manufacturer's desktop RGB software is not supported.
 
 ## Default Fn layer
 
-| Key combination                          | Action                        |
-| ---------------------------------------- | ----------------------------- |
-| `Fn + Esc`                               | Clear persistent QMK settings |
-| `Fn + F1`                                | Mute                          |
-| `Fn + F2` / `Fn + F3`                    | Volume down / up              |
-| `Fn + F4`                                | Play or pause                 |
-| `Fn + F5` / `Fn + F6`                    | Previous / next track         |
-| `Fn + F7` / `Fn + Pause`                 | Previous / next RGB effect    |
-| `Fn + F8`                                | Toggle RGB lighting           |
-| `Fn + F9` / `Fn + F10`                   | RGB hue down / up             |
-| `Fn + F11` / `Fn + F12`                  | RGB saturation down / up      |
-| `Fn + Print Screen` / `Fn + Scroll Lock` | RGB brightness down / up      |
-| `Fn + Insert` / `Fn + Home`              | RGB effect speed down / up    |
-| `Fn + Left GUI`                          | Toggle Win Lock               |
+| Key combination                   | Action                        |
+| --------------------------------- | ----------------------------- |
+| `Fn + Esc`                        | Clear persistent QMK settings |
+| `Fn + F1` / `Fn + F2`             | Display brightness down / up  |
+| `Fn + F3`                         | Launch media player           |
+| `Fn + F4`                         | Open My Computer              |
+| `Fn + F5`                         | Launch email client           |
+| `Fn + F6`                         | Open web browser home page    |
+| `Fn + F7` / `Fn + F9`             | Previous / next track         |
+| `Fn + F8`                         | Play or pause                 |
+| `Fn + F10`                        | Mute                          |
+| `Fn + F11` / `Fn + F12`           | Volume down / up              |
+| `Fn + Pause`                      | Toggle RGB lighting           |
+| `Fn + Delete` / `Fn + Insert`     | Previous / next RGB effect    |
+| `Fn + End` / `Fn + Home`          | RGB hue down / up             |
+| `Fn + Page Down` / `Fn + Page Up` | RGB saturation down / up      |
+| `Fn + Down` / `Fn + Up`           | RGB brightness down / up      |
+| `Fn + Left` / `Fn + Right`        | RGB effect speed down / up    |
+| `Fn + Left GUI`                   | Toggle Win Lock               |
+| `Fn + Menu`                       | Toggle Fn layer lock          |
 
 ## VIA
 
