@@ -461,9 +461,8 @@ static inline void pwm_load_column(uint8_t col) {
 static inline void sample_rows(uint8_t col) {
     const matrix_row_t col_mask = (matrix_row_t)1U << col;
 
-    // Rows are pulled high; a pressed switch on the selected column reads low.
     for (uint8_t row = 0; row < MATRIX_ROWS; ++row) {
-        if (gpio_read_pin(matrix_row_pins[row]) == 0) {
+        if (gpio_read_pin(matrix_row_pins[row]) != 0) {
             isr_matrix[row] |= col_mask;
         } else {
             isr_matrix[row] &= ~col_mask;
